@@ -29,17 +29,20 @@ Update alongside every feature or schema change.
 | shared/catalog.js | Canonical strategy, scenario, and checklist definitions |
 | shared/search.js | Bundled-catalog query implementation |
 | server/app.js | API and production static serving |
-| server/database.js | PostgreSQL connectivity and parameterized search |
+| server/database.js | SQLite connection, transactional migration and parameterized FTS5 search |
 | server/index.js | Server entry point |
 | db/001_catalog.sql | Catalog table and indexes |
 | scripts/migrate.js | Idempotent migration and seed |
-| tests/catalog.test.js | Catalog consistency, search and API smoke tests |
+| tests/catalog.test.js | Catalog consistency, SQLite persistence, migrations, indexed search, triggers and API smoke tests |
 
-## PostgreSQL indexes
+## SQLite storage and indexes
 
-- strategies_pkey: unique strategy ID.
-- strategies_search_idx: GIN pg_trgm index on generated lower-case search_text.
+- Default file: data/trade-playbook.sqlite; configurable via SQLITE_PATH. The database and its sidecars are Git-ignored.
+- Primary key: unique strategy ID.
+- strategies_search: FTS5 trigram index on generated lower-case search_text; maintained by insert, update and delete triggers. Short search terms use literal substring matching.
 - strategies_category_order_idx: category and display order.
+- strategies_order_idx: display order.
+- Startup and db:migrate create and seed the catalog transactionally; no external server or credentials.
 
 ## Content index
 
