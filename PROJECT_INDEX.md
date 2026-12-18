@@ -7,7 +7,7 @@ Update alongside every feature or schema change.
 | Route | Purpose |
 | --- | --- |
 | /#strategies | Searchable strategy library |
-| /#strategies/:id | Strategy detail and linked reference |
+| /#strategies/:id | Strategy detail, bullish/bearish schematic chart and linked reference |
 | /#checklist | Daily preparation checklist |
 | / and /#scenarios | Default Market Scenarios → Strategy Finder |
 | /#scenarios/reference | Existing market scenario reference and related strategy links |
@@ -25,11 +25,13 @@ Update alongside every feature or schema change.
 
 | Location | Role |
 | --- | --- |
-| src/main.jsx | React application, navigation, views, local checklist progress and finder state |
+| src/main.jsx | React application, horizontal top navigation, views, local checklist progress and finder state |
+| src/StrategyChart.jsx | Annotated responsive chart and bullish/bearish direction control |
+| shared/strategy-charts.js | Schematic price paths, levels, zones, candles, indicators and annotation labels keyed by strategy ID |
 | src/StrategyFinder.jsx | Compact four-select form, news checkbox, live strategy preference and linked setup |
 | shared/routes.js | Default route and deep-link parsing |
 | shared/strategy-finder.js | Manual inputs and deterministic scenario-to-strategy study rules |
-| src/styles.css | Responsive styling |
+| src/styles.css | Responsive dark theme, top navigation and chart styling |
 | shared/catalog.js | Canonical strategy, scenario, and checklist definitions |
 | shared/search.js | Bundled-catalog query implementation |
 | server/app.js | API and production static serving |
@@ -39,6 +41,7 @@ Update alongside every feature or schema change.
 | scripts/migrate.js | Idempotent migration and seed |
 | tests/catalog.test.js | Catalog consistency, SQLite persistence, migrations, indexed search, triggers and API smoke tests |
 | tests/strategy-finder.test.js | Route defaults, selector shape, setup mapping, VWAP/news handling and catalog references |
+| tests/strategy-charts.test.js | Chart coverage, price geometry, mirrored levels, OHLC and labels |
 
 ## Strategy Finder rule index
 
@@ -52,6 +55,10 @@ The finder is the default route. The compact selector uses opening location, hig
 - strategies_category_order_idx: category and display order.
 - strategies_order_idx: display order.
 - Startup and db:migrate create and seed the catalog transactionally; no external server or credentials.
+
+## Chart example index
+
+Every canonical strategy below has a schematic with a bullish and bearish view. All chart coordinates are synthetic relative-price units rather than historical or live data; labels are direction-specific. The charts are local source data rather than database records; the strategy catalog and search indexes remain unchanged.
 
 ## Content index
 

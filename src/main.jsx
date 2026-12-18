@@ -1,15 +1,16 @@
 import React, {useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity, BookOpen, CheckSquare, Compass, Search, ArrowUpRight, ChevronRight, Menu, X, Check, ExternalLink, CalendarDays} from 'lucide-react';
+import {Activity, BookOpen, CheckSquare, Compass, Search, ArrowUpRight, ChevronRight, X, Check, ExternalLink} from 'lucide-react';
 import './styles.css';
 import StrategyFinder from './StrategyFinder.jsx';
+import StrategyChart from './StrategyChart.jsx';
 import { initialFinder } from '../shared/strategy-finder.js';
 import { parseRoute } from '../shared/routes.js';
 
 const nav = [
-  {id:'scenarios', label:'Market scenarios', icon:Compass},
-  {id:'strategies', label:'Strategy library', icon:BookOpen},
-  {id:'checklist', label:'Daily checklist', icon:CheckSquare}
+  {id:'scenarios', label:'Market Scenarios', icon:Compass},
+  {id:'strategies', label:'Strategy Library', icon:BookOpen},
+  {id:'checklist', label:'Daily Checklist', icon:CheckSquare}
 ];
 const categories = ['All strategies','Continuation','Reversal','Entry trigger','Swing'];
 const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -38,7 +39,6 @@ function useData(url) {
 }
 function App() {
   const [route,setRoute] = useState(currentPage);
-  const [menu,setMenu] = useState(false);
   const [finderValues,setFinderValues] = useState({...initialFinder});
   const [query,setQuery] = useState('');
   const [category,setCategory] = useState('All strategies');
@@ -49,7 +49,7 @@ function App() {
   const scenarios = useData('/api/scenarios');
   const checklist = useData('/api/checklist');
   useEffect(()=>{
-    const handler=()=>{setRoute(currentPage());setMenu(false);};
+    const handler=()=>{setRoute(currentPage());};
     window.addEventListener('hashchange',handler);
     return ()=>window.removeEventListener('hashchange',handler);
   },[]);
@@ -63,19 +63,19 @@ function App() {
   }
   const toggle = id=>saveChecks(checked.includes(id)?checked.filter(item=>item!==id):[...checked,id]);
   return <div className="app">
-    <aside className={menu?'sidebar open':'sidebar'}>
-      <a href="#scenarios" className="brand"><span className="brandmark"><Activity size={23}/></span><span>Trade Playbook<small>JDub strategy reference</small></span></a>
-      <nav aria-label="Main navigation">
-        {nav.map(({id,label,icon:Icon})=><a key={id} href={'#'+id} className={route.page===id?'nav active':'nav'} aria-current={route.page===id?'page':undefined}><Icon size={18}/>{label}<ChevronRight className="nav-arrow" size={15}/></a>)}
-      </nav>
-      <div className="sidebar-bottom"><div className="scope"><span className="status-dot"/> Educational reference</div><p>Source-based notes. No live market signals.</p></div>
-    </aside>
+    <header className="topbar">
+      <div className="topbar-inner">
+        <a href="#scenarios" className="brand"><span className="brandmark"><Activity size={23}/></span><span>Trade Playbook</span></a>
+        <nav className="top-nav" aria-label="Main navigation">
+          {nav.map(({id,label,icon:Icon})=><a key={id} href={'#'+id} className={route.page===id?'nav active':'nav'} aria-current={route.page===id?'page':undefined}><Icon size={17}/><span>{label}</span></a>)}
+        </nav>
+      </div>
+    </header>
     <div className="body">
-      <header className="topbar"><button className="icon-button menu-button" aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button><span className="breadcrumb">Playbook <ChevronRight size={15}/> <strong>{nav.find(n=>n.id===route.page)?.label}</strong></span><span className="date"><CalendarDays size={16}/>{new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date())} ET</span></header>
       <main>
       {route.page==='strategies' && route.id ? <>
         <a className="back" href="#strategies">← Back to strategy library</a>
-        {catalog.loading?<p role="status">Loading strategy…</p>:catalog.error?<p role="alert">{catalog.error}</p>:detail?<StrategyDetail strategy={detail}/>:<p>Strategy not found.</p>}
+        {catalog.loading?<p role="status">Loading strategy…</p>:catalog.error?<p role="alert">{catalog.error}</p>:detail?<StrategyDetail key={detail.id} strategy={detail}/>:<p>Strategy not found.</p>}
       </>:route.page==='strategies'?<>
         <div className="intro"><div><h1>Strategy library</h1><p>Review the setup, confirmation, and invalidation behind each strategy.</p></div><a className="primary" href="#checklist">Daily checklist <ArrowUpRight size={16}/></a></div>
         <section className="overview"><div><span className="eyebrow">Core approach</span><h2>Direction. Location. Execution.</h2><p>Start with higher-timeframe context, locate key levels, and study the lower-timeframe reaction.</p></div><div className="overview-art" aria-hidden="true"><Activity size={100}/></div></section>
@@ -101,6 +101,6 @@ function App() {
   </div>;
 }
 function StrategyDetail({strategy:s}) {
-  return <><div className="detail-header"><span className={'pill '+s.category.toLowerCase().replace(' ','-')}>{s.category}</span><h1>{s.title}</h1><p>{s.summary}</p><div className="detail-time">{s.timeframe}</div></div><div className="detail-grid">{[['Market context',s.setup],['Entry confirmation',s.trigger],['Invalidation',s.invalidation],['Target context',s.target]].map(([title,body])=><section key={title} className="detail-card"><h2>{title}</h2><p>{body}</p></section>)}</div>{s.caveat&&<section className="warning"><h2>Research limitation</h2><p>{s.caveat}</p></section>}<a className="source" target="_blank" rel="noreferrer" href={s.source}>Watch source video <ExternalLink size={16}/><small>Research section {s.section}</small></a></>;
+  return <><div className="detail-header"><span className={'pill '+s.category.toLowerCase().replace(' ','-')}>{s.category}</span><h1>{s.title}</h1><p>{s.summary}</p><div className="detail-time">{s.timeframe}</div></div><StrategyChart strategy={s}/><div className="detail-grid">{[['Market context',s.setup],['Entry confirmation',s.trigger],['Invalidation',s.invalidation],['Target context',s.target]].map(([title,body])=><section key={title} className="detail-card"><h2>{title}</h2><p>{body}</p></section>)}</div>{s.caveat&&<section className="warning"><h2>Research limitation</h2><p>{s.caveat}</p></section>}<a className="source" target="_blank" rel="noreferrer" href={s.source}>Watch source video <ExternalLink size={16}/><small>Research section {s.section}</small></a></>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

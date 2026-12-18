@@ -22,6 +22,10 @@ Open the URL printed by Vite. The API listens on 127.0.0.1:3001. The SQLite data
 
 The default page is a two-tab workspace. Strategy Finder uses four market-condition selections and a news checkbox to update the potential strategy, directional preference, opening-range preference, and execution requirements immediately. Scenario Reference retains the original situational notes. The rule engine is an unvalidated educational interpretation, not a live or backtested signal.
 
+## Strategy charts and interface
+
+Trade Playbook uses a responsive dark theme and horizontal navigation. Each of the 16 strategy details includes an annotated schematic price path, relevant levels or indicators, and a bullish/bearish toggle. These are original illustrative patterns, not historical prices or backtested results.
+
 ## SQLite
 
 By default the database is stored at `data/trade-playbook.sqlite`, relative to the repository. No password or database server is needed. Optionally copy .env.example to .env and set SQLITE_PATH (an absolute path or path relative to the repository) and PORT. Remove the obsolete DATABASE_URL setting if upgrading an existing checkout.
