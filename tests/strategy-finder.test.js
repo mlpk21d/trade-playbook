@@ -1,85 +1,62 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {evaluateScenario, initialFinder, finderFields} from '../shared/strategy-finder.js';
+import {evaluateScenario,initialFinder,finderFields} from '../shared/strategy-finder.js';
 import {strategies} from '../shared/catalog.js';
 import {parseRoute} from '../shared/routes.js';
 
-const ready = {
-  daily:'bullish', trend:'bullish', open:'above', phase:'after15', direction:'bullish',
-  vwap:'above', level:'prior-day', reaction:'confirmed', acceptance:'yes',
-  news:'clear', risk:'defined'
-};
-const find=overrides=>evaluateScenario({...ready,...overrides});
-
-test('root and unknown routes default to Strategy Finder; reference and details are deep linkable',()=>{
+test('root defaults to selector; reference and detail routes are preserved',()=>{
   assert.deepEqual(parseRoute(''),{page:'scenarios',id:''});
-  assert.deepEqual(parseRoute('#nope'),{page:'scenarios',id:''});
   assert.deepEqual(parseRoute('#scenarios/reference'),{page:'scenarios',id:'reference'});
   assert.deepEqual(parseRoute('#strategies/prior-day'),{page:'strategies',id:'prior-day'});
-  assert.deepEqual(parseRoute('#checklist'),{page:'checklist',id:''});
 });
-
-test('unknown and invalid inputs cannot produce a confirmed match',()=>{
-  const result=evaluateScenario(initialFinder);
-  assert.equal(result.primary,null);
-  assert.equal(result.status,'waiting');
-  assert.ok(result.waiting.length>0);
-  assert.equal(find({news:'invalid'}).status,'waiting');
-  assert.equal(find({daily:'unknown'}).status,'waiting');
+test('the compact selector contains four choices and an unchecked news checkbox',()=>{
+  assert.deepEqual(finderFields.map(f=>f.id),['open','trend','vwap','action']);
+  assert.equal(initialFinder.news,false);
+  assert.equal(evaluateScenario(initialFinder).primary,null);
 });
-test('prior-day retest matches only with close and confirmation',()=>{
-  const result=find({});
-  assert.equal(result.primary,'prior-day');
-  assert.equal(result.status,'matched');
-  assert.equal(find({acceptance:'no'}).status,'waiting');
-  assert.equal(find({reaction:'break'}).status,'waiting');
-  assert.equal(find({reaction:'retest'}).status,'waiting');
-});
-test('inside/choppy opening favors 15-5-1 and cannot skip its range or acceptance',()=>{
-  const result=find({open:'inside',trend:'range',level:'five-minute-or',phase:'first15'});
-  assert.equal(result.primary,'15-5-1');
-  assert.equal(result.status,'waiting');
-  assert.ok(result.waiting.some(item=>item.includes('9:45')));
-  assert.equal(find({open:'inside',trend:'range',level:'15-5-1',acceptance:'no'}).status,'waiting');
-  assert.equal(find({open:'inside',trend:'range',level:'15-5-1'}).status,'matched');
-});
-test('opening range cannot match before its candle completes',()=>{
-  assert.equal(find({phase:'first5',level:'five-minute-or'}).status,'waiting');
-  assert.equal(find({phase:'pre',level:'15-5-1'}).status,'waiting');
-});
-test('bearish gap and continuation can match; conflict with yesterday is informational',()=>{
-  const result=find({open:'below',trend:'bearish',direction:'bearish',vwap:'below'});
-  assert.equal(result.status,'matched');
-  assert.equal(result.direction,'bearish');
-  assert.ok(result.notes.some(item=>item.includes('opening location conflicts')));
-});
-test('VWAP, news, insufficient risk and opposite HTF block a match',()=>{
-  for(const conditions of [{vwap:'below'},{news:'imminent'},{risk:'insufficient'},{trend:'bearish'}]) {
-    assert.equal(find(conditions).status,'blocked');
+test('outside open and aligned trend/VWAP match prior-day retest and five-minute range',()=>{
+  for(const [open,trend,vwap,preference] of [['above','bullish','above','Bullish'],['below','bearish','below','Bearish']]) {
+    const result=evaluateScenario({open,trend,vwap,action:'retest'});
+    assert.equal(result.primary,'prior-day');
+    assert.match(result.direction,new RegExp(preference));
+    assert.equal(result.openingRange,'5-minute opening range');
+    assert.equal(result.related,'order-block');
   }
-  assert.equal(find({vwap:'at'}).status,'waiting');
-  assert.equal(find({phase:'late'}).status,'waiting');
 });
-test('extended moves wait for pullback instead of chasing',()=>{
-  const result=find({reaction:'extended'});
-  assert.equal(result.primary,'first-pullback');
-  assert.equal(result.status,'waiting');
+test('inside range prefers 15-5-1 and requires a full range and acceptance',()=>{
+  const result=evaluateScenario({open:'inside',trend:'bullish',vwap:'above',action:'retest'});
+  assert.equal(result.primary,'15-5-1');
+  assert.equal(result.openingRange,'15-5-1 opening range');
+  assert.ok(result.requirements.some(item=>item.includes('5-minute close outside')));
 });
-test('failed prior-day break points to reversal/reclaim and requires confirmation',()=>{
-  const result=find({reaction:'failed'});
-  assert.equal(result.primary,'box');
-  assert.equal(result.status,'waiting');
-  assert.equal(find({reaction:'reversal',level:'prior-day'}).status,'matched');
-  assert.equal(find({reaction:'reversal',level:'first-pullback'}).status,'waiting');
+test('extended gap or running without retest leads to first-pullback study',()=>{
+  for(const input of [{open:'extended',action:'retest'},{open:'above',action:'running'}]) {
+    const result=evaluateScenario({...input,trend:'bullish',vwap:'above'});
+    assert.equal(result.primary,'first-pullback');
+    assert.match(result.strategy,/wait/);
+  }
 });
-test('all rule outcomes reference actual indexed strategy IDs',()=>{
-  const ids=new Set(strategies.map(item=>item.id));
-  for (const [level] of finderFields.find(field=>field.id==='level').options) {
-    for (const [reaction] of finderFields.find(field=>field.id==='reaction').options) {
-      const result=find({level,reaction});
-      if(result.primary) assert.ok(ids.has(result.primary),result.primary);
-      assert.ok(result.alternatives.every(id=>ids.has(id)));
-      assert.ok(!result.alternatives.includes(result.primary));
-    }
+test('failed outside breakout classifies a box reversal with mirrored direction',()=>{
+  for(const [open,vwap,preference] of [['above','below','Bearish'],['below','above','Bullish']]) {
+    const result=evaluateScenario({open,trend:'range',vwap,action:'failed'});
+    assert.equal(result.primary,'box');
+    assert.match(result.direction,new RegExp(preference));
+  }
+});
+test('VWAP or HTF conflict stays neutral and news adds caution',()=>{
+  const result=evaluateScenario({open:'above',trend:'bearish',vwap:'below',action:'retest',news:true});
+  assert.match(result.direction,/Neutral/);
+  assert.ok(result.requirements.some(item=>item.includes('news')));
+  assert.ok(result.requirements.some(item=>item.includes('VWAP')));
+  assert.ok(result.requirements.some(item=>item.includes('higher-timeframe')));
+});
+test('all 144 combinations only link valid indexed strategies and include execution requirements',()=>{
+  const ids=new Set(strategies.map(s=>s.id));
+  for(const [open] of finderFields[0].options) for(const [trend] of finderFields[1].options) for(const [vwap] of finderFields[2].options) for(const [action] of finderFields[3].options) {
+    const result=evaluateScenario({open,trend,vwap,action});
+    assert.ok(result.strategy);
+    assert.ok(!result.primary||ids.has(result.primary));
+    assert.ok(!result.related||ids.has(result.related));
+    assert.ok(result.requirements.length>0);
   }
 });

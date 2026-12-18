@@ -40,7 +40,6 @@ function App() {
   const [route,setRoute] = useState(currentPage);
   const [menu,setMenu] = useState(false);
   const [finderValues,setFinderValues] = useState({...initialFinder});
-  const [finderResult,setFinderResult] = useState(null);
   const [query,setQuery] = useState('');
   const [category,setCategory] = useState('All strategies');
   const [checked,setChecked] = useState(savedChecks);
@@ -91,7 +90,7 @@ function App() {
       </>:<>
         <div className="intro"><div><h1>Market scenarios</h1><p>Find relevant setups or review the market scenario reference.</p></div></div>
         <nav className="scenario-tabs" aria-label="Market scenarios views"><a className={route.id!=='reference'?'active':''} aria-current={route.id!=='reference'?'page':undefined} href="#scenarios">Strategy finder</a><a className={route.id==='reference'?'active':''} aria-current={route.id==='reference'?'page':undefined} href="#scenarios/reference">Scenario reference</a></nav>
-        <StrategyFinder catalog={catalog} active={route.id!=='reference'} values={finderValues} setValues={setFinderValues} result={finderResult} setResult={setFinderResult}/>
+        <StrategyFinder catalog={catalog} active={route.id!=='reference'} values={finderValues} setValues={setFinderValues}/>
         {route.id==='reference'&&<>
         {scenarios.error?<p role="alert">{scenarios.error}</p>:scenarios.loading?<p role="status">Loading scenarios…</p>:<div className="scenario-grid">{scenarios.data.map(s=><section className="scenario" key={s.id}><span className="eyebrow">{s.context}</span><h2>{s.title}</h2><p>{s.description}</p><div className="scenario-links">{s.strategies.map(id=><a key={id} href={'#strategies/'+id}>{catalog.data.find(r=>r.id===id)?.title||id}<ChevronRight size={16}/></a>)}</div></section>)}</div>}
         </>}

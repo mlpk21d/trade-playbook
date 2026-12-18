@@ -20,7 +20,7 @@ Open the URL printed by Vite. The API listens on 127.0.0.1:3001. The SQLite data
 
 ## Market Scenarios
 
-The default page is a two-tab workspace. Strategy Finder accepts manual market observations and matches them to the indexed strategy catalog, with confirmation and conflicting-condition checks. Scenario Reference retains the original situational notes. The rule engine is an unvalidated educational interpretation, not a live or backtested signal.
+The default page is a two-tab workspace. Strategy Finder uses four market-condition selections and a news checkbox to update the potential strategy, directional preference, opening-range preference, and execution requirements immediately. Scenario Reference retains the original situational notes. The rule engine is an unvalidated educational interpretation, not a live or backtested signal.
 
 ## SQLite
 
