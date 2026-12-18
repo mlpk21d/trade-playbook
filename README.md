@@ -18,6 +18,10 @@ npm run dev
 
 Open the URL printed by Vite. The API listens on 127.0.0.1:3001. The SQLite database is automatically created, initialized and seeded if needed on startup; the explicit migration command is also repeatable.
 
+## Market Scenarios
+
+The default page is a two-tab workspace. Strategy Finder accepts manual market observations and matches them to the indexed strategy catalog, with confirmation and conflicting-condition checks. Scenario Reference retains the original situational notes. The rule engine is an unvalidated educational interpretation, not a live or backtested signal.
+
 ## SQLite
 
 By default the database is stored at `data/trade-playbook.sqlite`, relative to the repository. No password or database server is needed. Optionally copy .env.example to .env and set SQLITE_PATH (an absolute path or path relative to the repository) and PORT. Remove the obsolete DATABASE_URL setting if upgrading an existing checkout.

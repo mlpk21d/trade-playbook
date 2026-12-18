@@ -9,7 +9,8 @@ Update alongside every feature or schema change.
 | /#strategies | Searchable strategy library |
 | /#strategies/:id | Strategy detail and linked reference |
 | /#checklist | Daily preparation checklist |
-| /#scenarios | Market condition reference and related strategy links |
+| / and /#scenarios | Default Market Scenarios → Strategy Finder |
+| /#scenarios/reference | Existing market scenario reference and related strategy links |
 
 ## API
 
@@ -24,7 +25,10 @@ Update alongside every feature or schema change.
 
 | Location | Role |
 | --- | --- |
-| src/main.jsx | React application, navigation, views, local checklist progress |
+| src/main.jsx | React application, navigation, views, local checklist progress and finder state |
+| src/StrategyFinder.jsx | Interactive form, strategy result, entry criteria, warnings and related setup links |
+| shared/routes.js | Default route and deep-link parsing |
+| shared/strategy-finder.js | Manual inputs and deterministic scenario-to-strategy study rules |
 | src/styles.css | Responsive styling |
 | shared/catalog.js | Canonical strategy, scenario, and checklist definitions |
 | shared/search.js | Bundled-catalog query implementation |
@@ -34,6 +38,11 @@ Update alongside every feature or schema change.
 | db/001_catalog.sql | Catalog table and indexes |
 | scripts/migrate.js | Idempotent migration and seed |
 | tests/catalog.test.js | Catalog consistency, SQLite persistence, migrations, indexed search, triggers and API smoke tests |
+| tests/strategy-finder.test.js | Route defaults, setup mapping, confirmation gates, risk/news filters and catalog references |
+
+## Strategy Finder rule index
+
+The finder is the default route. It uses manual market context, price action and risk/news filters to classify a catalog setup as waiting, conflicting, or matched. It preserves form state while navigating within the SPA, never reads live prices, and does not persist observations. Results link to canonical strategy IDs. No new database schema or indexes are needed.
 
 ## SQLite storage and indexes
 

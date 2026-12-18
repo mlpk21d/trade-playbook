@@ -2,11 +2,14 @@ import React, {useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Activity, BookOpen, CheckSquare, Compass, Search, ArrowUpRight, ChevronRight, Menu, X, Check, ExternalLink, CalendarDays} from 'lucide-react';
 import './styles.css';
+import StrategyFinder from './StrategyFinder.jsx';
+import { initialFinder } from '../shared/strategy-finder.js';
+import { parseRoute } from '../shared/routes.js';
 
 const nav = [
+  {id:'scenarios', label:'Market scenarios', icon:Compass},
   {id:'strategies', label:'Strategy library', icon:BookOpen},
-  {id:'checklist', label:'Daily checklist', icon:CheckSquare},
-  {id:'scenarios', label:'Market scenarios', icon:Compass}
+  {id:'checklist', label:'Daily checklist', icon:CheckSquare}
 ];
 const categories = ['All strategies','Continuation','Reversal','Entry trigger','Swing'];
 const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -14,8 +17,7 @@ function savedChecks() {
   try { return JSON.parse(localStorage.getItem('trade-playbook-checklist-'+today()) || '[]'); } catch { return []; }
 }
 function currentPage() {
-  const [page, id] = location.hash.slice(1).split('/');
-  return {page:nav.some(n=>n.id===page) ? page:'strategies', id:id || ''};
+  return parseRoute(location.hash);
 }
 async function getJson(url,signal) {
   const response = await fetch(url,{signal});
@@ -37,6 +39,8 @@ function useData(url) {
 function App() {
   const [route,setRoute] = useState(currentPage);
   const [menu,setMenu] = useState(false);
+  const [finderValues,setFinderValues] = useState({...initialFinder});
+  const [finderResult,setFinderResult] = useState(null);
   const [query,setQuery] = useState('');
   const [category,setCategory] = useState('All strategies');
   const [checked,setChecked] = useState(savedChecks);
@@ -61,7 +65,7 @@ function App() {
   const toggle = id=>saveChecks(checked.includes(id)?checked.filter(item=>item!==id):[...checked,id]);
   return <div className="app">
     <aside className={menu?'sidebar open':'sidebar'}>
-      <a href="#strategies" className="brand"><span className="brandmark"><Activity size={23}/></span><span>Trade Playbook<small>JDub strategy reference</small></span></a>
+      <a href="#scenarios" className="brand"><span className="brandmark"><Activity size={23}/></span><span>Trade Playbook<small>JDub strategy reference</small></span></a>
       <nav aria-label="Main navigation">
         {nav.map(({id,label,icon:Icon})=><a key={id} href={'#'+id} className={route.page===id?'nav active':'nav'} aria-current={route.page===id?'page':undefined}><Icon size={18}/>{label}<ChevronRight className="nav-arrow" size={15}/></a>)}
       </nav>
@@ -85,8 +89,12 @@ function App() {
         {storageError&&<p role="alert">Browser storage is unavailable. Checklist changes will not survive a reload.</p>}
         {checklist.error?<p role="alert">{checklist.error}</p>:checklist.loading?<p role="status">Loading checklist…</p>:[...new Set(checklist.data.map(i=>i.group))].map(group=><section className="check-group" key={group}><h2>{group}</h2>{checklist.data.filter(item=>item.group===group).map(item=><label className={'check-row '+(checked.includes(item.id)?'done':'')} key={item.id}><input type="checkbox" checked={checked.includes(item.id)} onChange={()=>toggle(item.id)}/><span className="custom-check">{checked.includes(item.id)&&<Check size={15}/>}</span><span>{item.label}</span></label>)}</section>)}<p className="footnote">Progress is saved in this browser for the current New York calendar date.</p>
       </>:<>
-        <div className="intro"><div><h1>Market scenarios</h1><p>Explore relevant setups for different opening and intraday conditions.</p></div></div>
+        <div className="intro"><div><h1>Market scenarios</h1><p>Find relevant setups or review the market scenario reference.</p></div></div>
+        <nav className="scenario-tabs" aria-label="Market scenarios views"><a className={route.id!=='reference'?'active':''} aria-current={route.id!=='reference'?'page':undefined} href="#scenarios">Strategy finder</a><a className={route.id==='reference'?'active':''} aria-current={route.id==='reference'?'page':undefined} href="#scenarios/reference">Scenario reference</a></nav>
+        <StrategyFinder catalog={catalog} active={route.id!=='reference'} values={finderValues} setValues={setFinderValues} result={finderResult} setResult={setFinderResult}/>
+        {route.id==='reference'&&<>
         {scenarios.error?<p role="alert">{scenarios.error}</p>:scenarios.loading?<p role="status">Loading scenarios…</p>:<div className="scenario-grid">{scenarios.data.map(s=><section className="scenario" key={s.id}><span className="eyebrow">{s.context}</span><h2>{s.title}</h2><p>{s.description}</p><div className="scenario-links">{s.strategies.map(id=><a key={id} href={'#strategies/'+id}>{catalog.data.find(r=>r.id===id)?.title||id}<ChevronRight size={16}/></a>)}</div></section>)}</div>}
+        </>}
       </>}
       <footer>Research compiled from JDub Trades materials. Most stock examples are not validated for MNQ; performance claims are unverified. Educational reference, not live trading advice.</footer>
       </main>
