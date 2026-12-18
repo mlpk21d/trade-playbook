@@ -26,6 +26,29 @@ The default page is a two-tab workspace. Strategy Finder uses four market-condit
 
 Trade Playbook uses a responsive dark theme and horizontal navigation. Each of the 16 strategy details includes an annotated schematic price path, relevant levels or indicators, and a bullish/bearish toggle. These are original illustrative patterns, not historical prices or backtested results.
 
+## Electron desktop (Windows)
+
+The original web scripts remain unchanged. To try the desktop app, from a native Windows terminal in the project directory (Node 24 or later):
+
+```bash
+npm ci
+npm run electron:dev
+```
+
+The command builds the Vite frontend and opens Electron with its local backend. You do not need to start the web server separately. Close the app before rebuilding. This desktop development command intentionally uses a production bundle rather than hot reload.
+
+Create an unsigned Windows x64 installer:
+
+```bash
+npm run electron:build
+```
+
+Find `Trade Playbook Setup.exe` in `out/make/squirrel.windows/x64/`. Build on native Windows rather than WSL; Linux cross-builds require additional Windows packaging tools. `npm run electron:package` builds a native runnable bundle (not an installer) for the current platform. Windows may warn about unsigned installers; distribution signing is not configured.
+
+Electron stores its SQLite database under `app.getPath('userData')/data/trade-playbook.sqlite`. Database initialization happens automatically. The desktop app and the web app have **separate** databases and browser storage; this change does not import existing web data. The persistent custom scheme `trade-playbook://app/` keeps checklist localStorage on a stable origin. A guarded, ephemeral loopback backend serves the existing API to Electron; you do not need to reserve a port. Only approved YouTube source links open externally.
+
+Do not deploy the Electron packaging dependencies on the production web server if not needed; build Vite first, then install production dependencies (Express) or prune development dependencies. Electron itself includes its own Node runtime with SQLite support.
+
 ## SQLite
 
 By default the database is stored at `data/trade-playbook.sqlite`, relative to the repository. No password or database server is needed. Optionally copy .env.example to .env and set SQLITE_PATH (an absolute path or path relative to the repository) and PORT. Remove the obsolete DATABASE_URL setting if upgrading an existing checkout.

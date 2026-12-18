@@ -36,7 +36,12 @@ Update alongside every feature or schema change.
 | shared/search.js | Bundled-catalog query implementation |
 | server/app.js | API and production static serving |
 | server/database.js | SQLite connection, transactional migration and parameterized FTS5 search |
-| server/index.js | Server entry point |
+| server/index.js | Web server entry point |
+| electron/main.js | Desktop window, native menu, app lifecycle, secure custom scheme and navigation |
+| electron/runtime.js | User-data SQLite and authenticated private loopback API transport |
+| electron/assets/icon.png, icon.ico | Desktop application and Windows installer icons |
+| forge.config.js | Electron Forge packaging configuration and Windows Squirrel maker |
+| tests/desktop.test.js | Desktop persistence, local transport, scheme and navigation security tests |
 | db/001_catalog.sql | Catalog table and indexes |
 | scripts/migrate.js | Idempotent migration and seed |
 | tests/catalog.test.js | Catalog consistency, SQLite persistence, migrations, indexed search, triggers and API smoke tests |
@@ -46,6 +51,14 @@ Update alongside every feature or schema change.
 ## Strategy Finder rule index
 
 The finder is the default route. The compact selector uses opening location, higher-timeframe trend, VWAP, current price action, and a news checkbox. Results update immediately, with potential strategy, directional preference, opening-range preference and execution requirements. It preserves form state while navigating within the SPA, never reads live prices, and does not persist observations. Results link to canonical strategy IDs. No new database schema or indexes are needed.
+
+## Desktop runtime index
+
+- Stable renderer origin: trade-playbook://app/ (same hash routes and API paths as the web app).
+- Local Express server binds an automatically allocated loopback port, requires a private per-launch token, and is not directly exposed to the renderer.
+- Desktop database: Electron userData/data/trade-playbook.sqlite; migrations and catalog indexes are shared with the web app. Desktop checklist storage is separate from the web browser.
+- Scripts: electron:dev (build + launch), electron:package (native executable bundle), electron:build (Windows x64 Squirrel installer).
+- Packaging excludes local database files and environment files. Native Windows build and signing are distinct steps.
 
 ## SQLite storage and indexes
 
