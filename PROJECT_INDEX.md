@@ -4,6 +4,8 @@ Update alongside every feature or schema change.
 
 ## Site routes
 
+Top navigation order: Market Scenarios → Daily Checklist → Strategy Library.
+
 | Route | Purpose |
 | --- | --- |
 | /#strategies | Searchable strategy library |

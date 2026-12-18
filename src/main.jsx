@@ -9,8 +9,8 @@ import { parseRoute } from '../shared/routes.js';
 
 const nav = [
   {id:'scenarios', label:'Market Scenarios', icon:Compass},
-  {id:'strategies', label:'Strategy Library', icon:BookOpen},
-  {id:'checklist', label:'Daily Checklist', icon:CheckSquare}
+  {id:'checklist', label:'Daily Checklist', icon:CheckSquare},
+  {id:'strategies', label:'Strategy Library', icon:BookOpen}
 ];
 const categories = ['All strategies','Continuation','Reversal','Entry trigger','Swing'];
 const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
