@@ -18,7 +18,7 @@ function openExternal(url) {
 
 function createWindow() {
   mainWindow=new BrowserWindow({
-    title:'Trade Playbook',icon,width:1280,height:900,minWidth:640,minHeight:530,
+    title:'Trade Playbook',icon,width:950,height:900,minWidth:640,minHeight:530,
     backgroundColor:'#0d141e',show:false,
     webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,devTools:!app.isPackaged}
   });

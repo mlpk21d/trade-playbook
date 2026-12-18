@@ -54,6 +54,7 @@ The finder is the default route. The compact selector uses opening location, hig
 
 ## Desktop runtime index
 
+- Default window: 950 × 900 pixels; resizable down to 640 × 530.
 - Stable renderer origin: trade-playbook://app/ (same hash routes and API paths as the web app).
 - Local Express server binds an automatically allocated loopback port, requires a private per-launch token, and is not directly exposed to the renderer.
 - Desktop database: Electron userData/data/trade-playbook.sqlite; migrations and catalog indexes are shared with the web app. Desktop checklist storage is separate from the web browser.
